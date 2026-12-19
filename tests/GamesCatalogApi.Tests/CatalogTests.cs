@@ -35,6 +35,7 @@ public class CatalogTests
         using var client = factory.CreateClient();
         var info = await client.GetFromJsonAsync<JsonElement>("/api/info");
         Assert.Matches("^v[12]$", info.GetProperty("version").GetString()!);
+        Assert.False(string.IsNullOrWhiteSpace(info.GetProperty("studentName").GetString()));
         Assert.Equal(3, info.GetProperty("games").GetArrayLength());
     }
 }
