@@ -1,0 +1,77 @@
+name: Kubernetes lab verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  minikube:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out the selected revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install verified Minikube and kubectl binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/catalog-bin" evidence
+          cd "$RUNNER_TEMP/catalog-bin"
+          minikube_url=https://github.com/kubernetes/minikube/releases/download/v1.37.0/minikube-linux-amd64
+          kubectl_url=https://dl.k8s.io/release/v1.34.1/bin/linux/amd64/kubectl
+          curl -fsSL --retry 2 "$minikube_url" -o minikube
+          curl -fsSL --retry 2 "$minikube_url.sha256" -o minikube.sha256
+          printf '%s  minikube\n' "$(awk 'NR==1{print $1}' minikube.sha256)" | sha256sum --check
+          curl -fsSL --retry 2 "$kubectl_url" -o kubectl
+          curl -fsSL --retry 2 "$kubectl_url.sha256" -o kubectl.sha256
+          printf '%s  kubectl\n' "$(awk 'NR==1{print $1}' kubectl.sha256)" | sha256sum --check
+          chmod +x minikube kubectl
+          echo "$PWD" >> "$GITHUB_PATH"
+      - name: Build the v2 API image
+        shell: bash
+        run: docker build --build-arg APP_VERSION=v2 --tag gamescatalog-api:v2 .
+      - name: Verify the API scales from one to ten to zero
+        shell: bash
+        run: |
+          set -euo pipefail
+          pwsh -NoProfile -File scripts/03-kubernetes.ps1 2>&1 | tee evidence/03-kubernetes.log
+      - name: Verify SQL Server connectivity, login failure, and recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          pwsh -NoProfile -File scripts/04-networking.ps1 -AcceptSqlServerEula 2>&1 | tee evidence/04-kubernetes-networking.log
+      - name: Verify the NodePort from the runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          node=$(minikube -p gamescatalog-devops ip)
+          port=$(kubectl --context gamescatalog-devops -n gamescatalog-networking get service games-web -o jsonpath='{.spec.ports[0].nodePort}')
+          curl --fail --silent --show-error --retry 4 --retry-connrefused \
+            --max-time 10 "http://$node:$port/health/ready" | tee evidence/04-nodeport.log
+          printf '\nNodePort health returned HTTP 200.\n' | tee -a evidence/04-nodeport.log
+      - name: Browser CRUD and screenshot evidence through the NodePort
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/screenshots
+          npm install --prefix "$RUNNER_TEMP/catalog-browser" --no-save --no-package-lock playwright@1.58.2
+          "$RUNNER_TEMP/catalog-browser/node_modules/.bin/playwright" install --with-deps chromium
+          node=$(minikube -p gamescatalog-devops ip)
+          port=$(kubectl --context gamescatalog-devops -n gamescatalog-networking get svc games-web -o jsonpath='{.spec.ports[0].nodePort}')
+          BASE_URL="http://$node:$port" NODE_PATH="$RUNNER_TEMP/catalog-browser/node_modules" \
+            SCREENSHOT_LABEL=Kubernetes SCREENSHOT_DIR="$PWD/evidence/screenshots" \
+            node tests/GamesCatalogWeb.Tests/browser-smoke.cjs 2>&1 | tee evidence/04-browser-crud.log
+      - name: Publish the real test output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: kubernetes-lab-output
+          path: |
+            evidence/*.log
+            evidence/screenshots/*.png
+          if-no-files-found: ignore
+          retention-days: 14

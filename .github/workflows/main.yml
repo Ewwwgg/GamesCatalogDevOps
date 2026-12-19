@@ -1,0 +1,153 @@
+name: GamesCatalog CI/CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build, test and publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      IMAGE_TAG: ${{ github.run_number }}
+      DOTNET_NOLOGO: '1'
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Isolate Docker credentials
+        shell: bash
+        run: |
+          mkdir -m 700 -p "$RUNNER_TEMP/gamescatalog-docker-config"
+          printf 'DOCKER_CONFIG=%s/gamescatalog-docker-config\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      - name: Build API and MVC
+        shell: bash
+        run: |
+          dotnet build src/GamesCatalogApi/GamesCatalogApi.csproj --configuration Release
+          dotnet build src/GamesCatalogWeb/GamesCatalogWeb.csproj --configuration Release
+
+      - name: Run automated tests
+        shell: bash
+        run: |
+          mapfile -d '' -t projects < <(find tests -type f -name '*Tests.csproj' -print0)
+          if (("${#projects[@]}" == 0)); then
+            echo '::error::No test projects found under tests/.'
+            exit 1
+          fi
+          for project in "${projects[@]}"; do
+            dotnet test "$project" --configuration Release
+          done
+          python3 -B scripts/05-test-notification.py
+
+      - name: Run v1 and v2 side by side
+        shell: bash
+        run: |
+          image1="gamescatalog-api:ci-v1-$IMAGE_TAG"
+          image2="gamescatalog-api:ci-$IMAGE_TAG"
+          docker build --build-arg APP_VERSION=v1 \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag "$image1" .
+          docker build --build-arg APP_VERSION=v2 \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag "$image2" .
+
+          name1="gamescatalog-ci-v1-$GITHUB_RUN_ID"
+          name2="gamescatalog-ci-v2-$GITHUB_RUN_ID"
+          label="io.github.gamescatalog.ci=$GITHUB_RUN_ID"
+          trap 'docker rm -f "$name1" "$name2" >/dev/null 2>&1 || true' EXIT
+          docker run --detach --name "$name1" --label "$label" --publish 127.0.0.1:8080:8080 "$image1"
+          docker run --detach --name "$name2" --label "$label" --publish 127.0.0.1:8081:8080 \
+            --env "STUDENT_NAME=Приклад із CI" "$image2"
+
+          evidence="$RUNNER_TEMP/gamescatalog-evidence"
+          mkdir -p "$evidence"
+          for port in 8080 8081; do
+            url="http://127.0.0.1:$port"
+            if ! curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-max-time 45 \
+              --max-time 5 "$url/healthz"; then
+              docker logs "$name1"
+              docker logs "$name2"
+              exit 1
+            fi
+            curl --fail --silent --show-error --max-time 5 "$url/api/info" -o "$evidence/api-$port.json"
+          done
+          python3 - "$evidence" <<'PY'
+          import json, sys
+          from pathlib import Path
+
+          evidence = Path(sys.argv[1])
+          v1 = json.loads((evidence / "api-8080.json").read_bytes())
+          v2 = json.loads((evidence / "api-8081.json").read_bytes())
+          titles1 = {game["title"] for game in v1["games"]}
+          titles2 = {game["title"] for game in v2["games"]}
+          assert v1["version"] == "v1" and v2["version"] == "v2", "Unexpected API versions"
+          assert titles1 and titles2 and titles1.isdisjoint(titles2), "Expected two different catalogs"
+          assert v2["studentName"] == "Приклад із CI", "STUDENT_NAME override did not take effect"
+          print("Verified v1 on 8080, v2 on 8081, different titles and the student name override.")
+          PY
+          docker ps --filter "label=$label" --format 'table {{.Names}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}' |
+            tee "$evidence/docker-ps.txt"
+          # Disposable runner: Chrome opens only the two local demo endpoints.
+          for port in 8080 8081; do
+            google-chrome --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
+              --disable-background-networking --no-first-run --no-default-browser-check \
+              --user-data-dir="$RUNNER_TEMP/gamescatalog-chrome-$port" --window-size=1280,850 \
+              --screenshot="$evidence/api-$port.png" "http://127.0.0.1:$port/api/info"
+            test -s "$evidence/api-$port.png"
+          done
+
+      - name: Upload Docker and browser evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: docker-api-evidence
+          path: ${{ runner.temp }}/gamescatalog-evidence/
+          if-no-files-found: error
+
+      - name: Sign in to Docker Hub
+        id: login
+        shell: bash
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [[ ! "$DOCKERHUB_USERNAME" =~ ^[a-z0-9][a-z0-9_-]*$ || -z "$DOCKERHUB_TOKEN" ]]; then
+            echo '::error::Configure DOCKERHUB_USERNAME and DOCKERHUB_TOKEN in repository secrets. Build and tests ran, but no image was published.'
+            exit 1
+          fi
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+
+      - name: Publish the numbered tag and v2
+        id: publish
+        shell: bash
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: |
+          remote="docker.io/$DOCKERHUB_USERNAME/gamescatalog-api"
+          for tag in "$IMAGE_TAG" v2; do
+            docker tag "gamescatalog-api:ci-$IMAGE_TAG" "$remote:$tag"
+            docker push "$remote:$tag"
+            printf 'Docker Hub image `gamescatalog-api:%s` published.\n' "$tag" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Notify Telegram
+        if: ${{ success() && steps.publish.outcome == 'success' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 scripts/05-notify-telegram.py
+
+      - name: Sign out of Docker Hub
+        if: ${{ always() && steps.login.outcome == 'success' }}
+        run: docker logout

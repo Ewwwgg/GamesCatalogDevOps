@@ -1,3 +1,47 @@
 # GamesCatalogDevOps
 
-Навчальний каталог комп’ютерних ігор для п’яти завдань IT STEP. Почніть із [Docker: машина часу](docs/01-docker.md).
+П’ять послідовних домашніх завдань IT STEP: від двох версій ASP.NET Core REST API до MVC-каталогу ігор у Kubernetes та публікації через GitHub Actions. Стек: C#, .NET 10, EF Core, Microsoft SQL Server 2022, Docker, Docker Hub, Minikube, kubectl, GitHub Actions і Telegram.
+
+| № | Завдання | Git-тег | Інструкція | Докази |
+|---|---|---|---|---|
+| 1 | Docker: машина часу | `hw-docker` | [Дві версії API](docs/01-docker.md) | [v1 і v2](Screenshots/01-docker/) |
+| 2 | Docker Hub і змінні оточення | `hw-dockerhub` | [STUDENT_NAME та публікація](docs/02-dockerhub.md) | [Локальний профіль та образ](Screenshots/02-dockerhub/) |
+| 3 | Kubernetes: 1 → 10 → 0 | `hw-kubernetes` | [Deployment simpleapi](docs/03-kubernetes.md) | [Масштабування](Screenshots/03-kubernetes/) |
+| 4 | Kubernetes Networking | `hw-kubernetes-networking` | [MVC, GameDb, Service та Secret](docs/04-networking.md) | [CRUD та діагностика](Screenshots/04-kubernetes-networking/) |
+| 5 | CI/CD: GitHub Actions → Docker Hub → Telegram | `hw-cicd` | [Секрети й налаштування](docs/05-cicd.md) | [CI/CD](Screenshots/05-cicd/) |
+
+## Швидкий старт у Windows
+
+Встановіть Git, [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0), [Docker Desktop з Linux-контейнерами](https://docs.docker.com/desktop/setup/install/windows-install/) і за можливості PowerShell 7 (`winget install --exact --id Microsoft.PowerShell`). Увімкніть WSL 2, якщо його ще немає. Для ДЗ 3–4 встановіть [Minikube](https://minikube.sigs.k8s.io/docs/start/) і [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl-windows/), або виконайте:
+
+```powershell
+winget install --exact --id Kubernetes.minikube
+winget install --exact --id Kubernetes.kubectl
+```
+
+Відкрийте новий PowerShell після встановлення. Перевірте `dotnet --version`, `docker version` (повинен бути розділ Server), `minikube version` і `kubectl version --client`.
+
+```powershell
+git clone https://github.com/Ewwwgg/GamesCatalogDevOps.git
+cd GamesCatalogDevOps
+dotnet build GamesCatalogDevOps.slnx -c Release
+dotnet test GamesCatalogDevOps.slnx -c Release
+pwsh -ExecutionPolicy Bypass -File scripts/01-docker.ps1
+```
+
+Перший запуск Docker збирає API з реєстру Microsoft. Порти 8080, 8081, 8082, 18080 та 18081 мають бути вільними для відповідних сценаріїв. Прапорець `-ExecutionPolicy Bypass` у наведених командах діє лише в дочірньому процесі оболонки. Для окремого API без Docker: `dotnet run --project src/GamesCatalogApi --launch-profile GamesCatalogApi`.
+
+## Структура
+
+- `src/GamesCatalogApi/` — версійний REST API: `/api/info`, `/api/games`, `/api/games/{id}`, `/healthz`.
+- `src/GamesCatalogWeb/` — MVC, модель Game, GameDbContext, власний Dockerfile, форми CRUD та перевірки готовності.
+- `tests/` — автоматичні перевірки API, сценарій браузерної перевірки SQL CRUD.
+- `k8s/` — незалежні простори імен для масштабування та мережевого завдання.
+- `scripts/`, `docs/`, `Screenshots/` — повторювані команди, пояснення та докази.
+- `.github/workflows/` — випуск на `main` і ручна перевірка окремого Minikube-кластера.
+
+## Про перевірки
+
+Різні каталоги й локальний профіль перевіряються прямими HTTP-запитами. PNG з префіксом `host-` зроблено в Chromium з живого ASP.NET-процесу **без Docker**. Для контейнерних доказів використовуйте артефакт GitHub Actions `docker-api-evidence` після фактичного запуску або Windows-скрипти. Справжній SQL Server для нативної перевірки запускався окремо від Minikube: ці знімки не доводять, що Kubernetes-завдання виконувалося в кластері.
+
+Kubernetes YAML і PowerShell мають офлайн-перевірки синтаксису/схем. Реальний кластер перевіряється через [ручний workflow Minikube](https://github.com/Ewwwgg/GamesCatalogDevOps/actions/workflows/kubernetes-evidence.yml) або локальні сценарії ДЗ 3–4. Публікація в Docker Hub і фактичне повідомлення Telegram потребують чотирьох Actions Secrets. Не публікуйте секрети, логи з токенами або файл kubeconfig; наявність workflow не означає успішного випуску.
