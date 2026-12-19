@@ -45,3 +45,7 @@ pwsh -ExecutionPolicy Bypass -File scripts/01-docker.ps1
 Різні каталоги й локальний профіль перевіряються прямими HTTP-запитами. PNG з префіксом `host-` зроблено в Chromium з живого ASP.NET-процесу **без Docker**. Для контейнерних доказів використовуйте артефакт GitHub Actions `docker-api-evidence` після фактичного запуску або Windows-скрипти. Справжній SQL Server для нативної перевірки запускався окремо від Minikube: ці знімки не доводять, що Kubernetes-завдання виконувалося в кластері.
 
 Kubernetes YAML і PowerShell мають офлайн-перевірки синтаксису/схем. Реальний кластер перевіряється через [ручний workflow Minikube](https://github.com/Ewwwgg/GamesCatalogDevOps/actions/workflows/kubernetes-evidence.yml) або локальні сценарії ДЗ 3–4. Публікація в Docker Hub і фактичне повідомлення Telegram потребують чотирьох Actions Secrets. Не публікуйте секрети, логи з токенами або файл kubeconfig; наявність workflow не означає успішного випуску.
+
+### Додаткова перевірка у Windows
+
+Docker Desktop підтвердив два одночасні контейнери (8080 і 8081), різні каталоги та зміну `STUDENT_NAME` у третьому контейнері на 8082. Образ [`ewggn/gamescatalog-api:v2`](https://hub.docker.com/r/ewggn/gamescatalog-api/tags) опубліковано вручну; у [ДЗ 2](docs/02-dockerhub.md) є digest і знімок фактичного `docker push`. Скриншоти Docker Desktop і Chrome є доказами Windows-запуску, їх не слід плутати зі знімками `host-*`. Ручна публікація не підтверджує роботу GitHub Actions або Telegram.

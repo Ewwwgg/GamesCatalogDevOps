@@ -1,5 +1,5 @@
 param(
-    [ValidateNotNullOrEmpty()][string]$StudentName = 'Гість Docker',
+    [ValidateNotNullOrEmpty()][string]$StudentName = 'Docker Demo',
     [ValidatePattern('^[a-z0-9][a-z0-9_-]{1,29}$')][string]$DockerHubUser,
     [switch]$PublishV2
 )

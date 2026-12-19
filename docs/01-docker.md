@@ -14,3 +14,7 @@ docker ps --filter label=edu.itstep.gamescatalog.stage=01
 Завершення: `docker rm -f gamescatalogdevops-v1 gamescatalogdevops-v2`. Докази мають показувати два рядки в `docker ps` та обидві відповіді з видимими портами. Див. [скриншоти](../Screenshots/01-docker/).
 
 Додані `host-api-8080.png` і `host-api-8081.png` зняті з реальних одночасних запусків ASP.NET Core **на хості без Docker**. Це доказ різних відповідей API, не скриншот контейнерів. Контейнерний доказ має бути окремим.
+
+## Перевірено на Windows у Docker Desktop
+
+Обидва контейнери працювали одночасно: `v1` на 8080 і `v2` на 8081. `docker ps` показав стан `Up`, а відповіді `/api/info` містили різні каталоги. Докази: [docker ps](../Screenshots/01-docker/docker-ps-windows.png), [API v1](../Screenshots/01-docker/docker-v1-windows.png), [API v2](../Screenshots/01-docker/docker-v2-windows.png). На знімках приховано локальний шлях профілю та непотрібні закладки; команди, порти й дані не змінено.

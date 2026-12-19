@@ -32,6 +32,6 @@ try {
     Invoke-Docker ps --filter 'label=edu.itstep.gamescatalog.stage=01'
     $v1 | ConvertTo-Json -Depth 4
     $v2 | ConvertTo-Json -Depth 4
-    Write-Host 'Окремі версії доступні одночасно на портах 8080 і 8081.'
+    Write-Host 'Both API versions are running on ports 8080 and 8081.'
 }
 finally { Pop-Location }
