@@ -30,4 +30,5 @@
 
 ## Фактичний стан перевірки
 
-[Запуск GitHub Actions №1](https://github.com/Ewwwgg/GamesCatalogDevOps/actions/runs/50439988398) не розпочав виконання завдань через блокування на рівні білінгу. [Реальний знімок GitHub Actions](../Screenshots/05-cicd/github-actions-billing-blocked.jpg) фіксує цю причину, а не успішний CI/CD. Ручний `docker push` образу `v2` належить до ДЗ 2; автоматичну публікацію й повідомлення Telegram не підтверджено.
+[Запуски GitHub Actions №1](https://github.com/Ewwwgg/GamesCatalogDevOps/actions/runs/50439988398) та [№7](https://github.com/Ewwwgg/GamesCatalogDevOps/actions/runs/50478693583) не розпочали виконання завдань через блокування на рівні білінгу. [Реальний знімок GitHub Actions](../Screenshots/05-cicd/github-actions-billing-blocked.jpg) фіксує цю причину, а не успішний CI/CD. Ручний `docker push` образу `v2` належить до ДЗ 2; автоматичну публікацію й повідомлення Telegram не підтверджено.
+Для повторної перевірки після зняття блокування налаштуйте чотири секрети та запустіть workflow вручну з `main`. Перевірте всі три результати: успішний job, образ із номером запуску та фактичне повідомлення Telegram.

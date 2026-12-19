@@ -10,6 +10,13 @@
 | 4 | Kubernetes Networking | `hw-kubernetes-networking` | [MVC, GameDb, Service та Secret](docs/04-networking.md) | [SQL 18456, відновлення та CRUD у Minikube](Screenshots/04-kubernetes-networking/) |
 | 5 | CI/CD: GitHub Actions → Docker Hub → Telegram | `hw-cicd` | [Секрети й налаштування](docs/05-cicd.md) | [Знімок блокування запуску](Screenshots/05-cicd/github-actions-billing-blocked.jpg) · успішного запуску немає |
 
+## Підсумок для здачі
+
+- **ДЗ 1–2:** `v1` і `v2` одночасно працювали в Docker на 8080/8081 і повертали різні каталоги. Зміну `STUDENT_NAME` перевірено в контейнері; [образ `v2`](https://hub.docker.com/r/ewggn/gamescatalog-api/tags) опубліковано вручну.
+- **ДЗ 3–4:** у реальному Minikube перевірено API й масштабування 1 → 10 → 0, відмову SQL Server з помилкою 18456, відновлення обох подів та повний MVC CRUD. Докази наведено в таблиці вище.
+- **ДЗ 5:** workflow реалізовано; синтаксис перевірено через `actionlint`, а формат повідомлення Telegram протестовано локально. [GitHub Actions №7](https://github.com/Ewwwgg/GamesCatalogDevOps/actions/runs/50478693583) заблоковано до старту job. Автоматичну публікацію образу з номером збірки та доставку повідомлення не підтверджено.
+- **Тести:** Release-збірка, 4 тести xUnit, 4 тести формату сповіщення та 8 браузерних перевірок (зокрема CRUD із реальним SQL Server) пройшли поза GitHub Actions.
+
 ## Швидкий старт у Windows
 
 Встановіть Git, [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0), [Docker Desktop з Linux-контейнерами](https://docs.docker.com/desktop/setup/install/windows-install/) і за можливості PowerShell 7 (`winget install --exact --id Microsoft.PowerShell`). Увімкніть WSL 2, якщо його ще немає. Для ДЗ 3–4 встановіть [Minikube](https://minikube.sigs.k8s.io/docs/start/) і [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl-windows/), або виконайте:
