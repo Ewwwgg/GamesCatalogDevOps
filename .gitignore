@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+TestResults/
+*.user
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+*.pem
+*.secret.json
+kubeconfig

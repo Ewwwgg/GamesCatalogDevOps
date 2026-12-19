@@ -1,0 +1,10 @@
+.git
+.github
+**/bin
+**/obj
+**/.env*
+**/*.secret.json
+**/*.key
+**/*.pem
+Screenshots
+TestResults
