@@ -1,0 +1,16 @@
+@model Game
+@{
+    ViewData["Title"] = "Додати гру";
+}
+<a class="back" asp-action="Index">← До каталогу</a>
+<section class="panel form-panel">
+    <p class="eyebrow">НОВИЙ ЗАПИС</p>
+    <h1>Додати гру</h1>
+    <form asp-action="Create" method="post">
+        <partial name="_Fields" model="Model" />
+        <div class="form-actions">
+            <button class="button primary" type="submit">Додати гру</button>
+            <a class="button" asp-action="Index">Скасувати</a>
+        </div>
+    </form>
+</section>

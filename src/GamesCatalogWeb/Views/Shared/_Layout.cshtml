@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>@ViewData["Title"] · GameVault</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell masthead">
+            <a class="brand" asp-controller="Games" asp-action="Index">
+                <span class="brand-icon" aria-hidden="true">GV</span>
+                <span>GameVault <small>Каталог ігор</small></span>
+            </a>
+            <span class="stack">ASP.NET CORE / EF CORE</span>
+        </div>
+    </header>
+    <main class="shell">
+        @if (TempData["Notice"] is string notice)
+        {
+            <p class="notice" role="status">@notice</p>
+        }
+        @RenderBody()
+    </main>
+    <footer class="shell site-footer">
+        <span>IT STEP · GamesCatalogDevOps</span>
+        <span>Лабораторія Kubernetes Networking</span>
+    </footer>
+</body>
+</html>

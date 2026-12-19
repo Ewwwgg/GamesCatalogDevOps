@@ -1,0 +1,16 @@
+@model Game
+@{
+    ViewData["Title"] = "Видалити гру";
+}
+<a class="back" asp-action="Index">← До каталогу</a>
+<section class="panel form-panel">
+    <p class="eyebrow danger-text">ПІДТВЕРДЖЕННЯ</p>
+    <h1>Видалити гру?</h1>
+    <p><strong>@Model.Title</strong> буде видалено з каталогу.</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="form-actions">
+            <button class="button danger" type="submit">Так, видалити</button>
+            <a class="button" asp-action="Index">Скасувати</a>
+        </div>
+    </form>
+</section>

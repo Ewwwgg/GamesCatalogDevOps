@@ -1,0 +1,73 @@
+// Run only against a disposable GameDb with the three original seed records.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+function screenshot(page, dir, stem) {
+  const label = process.env.SCREENSHOT_LABEL || 'NativeSQL';
+  assert.match(label, /^[a-zA-Z0-9_-]+$/);
+  const filename = stem + '_' + label + '.png';
+  return dir ? page.screenshot({ path: dir + '/' + filename, fullPage: true }) : Promise.resolve();
+}
+(async () => {
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_BIN});
+  const prefix = (process.env.BASE_URL || 'http://127.0.0.1:18084').replace(/\/$/, '');
+  const dir = process.env.SCREENSHOT_DIR;
+  if (dir) fs.mkdirSync(dir, { recursive: true });
+  try {
+    const page = await browser.newPage({ viewport:{ width:1280,height:900 }, deviceScaleFactor:1 });
+    let res = await page.goto(prefix + '/');
+    assert.equal(res.status(), 200);
+    assert.match(await page.locator('main').innerText(), /STALKER|S\.T\.A\.L\.K\.E\.R\. 2/);
+    assert.equal(await page.getByRole('table').getByRole('row').count(), 4);
+    await screenshot(page, dir, 'MVC_Catalog');
+    console.log('PASS: seed catalog loaded via EF Core and SQL Server');
+    await page.getByRole('link',{name:/Додати гру/}).click();
+    assert.match(page.url(), /\/Games\/Create$/);
+    await page.getByLabel('Назва').fill('Portal 2');
+    await page.getByLabel('Розробник').fill('Valve');
+    await page.getByLabel('Жанр').fill('Головоломка');
+    await page.getByLabel('Рік випуску').fill('2011');
+    await page.getByLabel('Опис').fill('Подорож лабораторіями Aperture Science.');
+    await screenshot(page, dir, 'MVC_Create');
+    await page.getByRole('button',{name:'Додати гру'}).click();
+    assert.match(await page.getByRole('status').innerText(), /Гру додано/);
+    const portalRow = page.getByRole('row',{name:/Portal 2/});
+    assert.equal(await portalRow.count(),1);
+    await portalRow.getByRole('link',{name:'Portal 2',exact:true}).click();
+    assert.match(await page.locator('main').innerText(), /Aperture Science/);
+    console.log('PASS: create and read Portal 2 through browser');
+    await page.getByRole('link',{name:'Редагувати'}).click();
+    await page.getByLabel('Опис').fill('Оновлений опис: одиночна та спільна гра.');
+    await page.getByRole('button',{name:'Зберегти зміни'}).click();
+    assert.match(await page.getByRole('status').innerText(), /Зміни збережено/);
+    await page.getByRole('link',{name:'Portal 2',exact:true}).click();
+    assert.match(await page.locator('main').innerText(), /Оновлений опис/);
+    await screenshot(page, dir, 'MVC_Details_Updated');
+    console.log('PASS: update and read revised description');
+    await page.getByRole('link',{name:'Видалити'}).click();
+    assert.match(await page.locator('h1').innerText(), /Видалити гру/);
+    await page.getByRole('button',{name:'Так, видалити'}).click();
+    assert.match(await page.getByRole('status').innerText(), /Гру видалено/);
+    assert.equal(await page.getByRole('link',{name:'Portal 2',exact:true}).count(),0);
+    assert.equal(await page.getByRole('table').getByRole('row').count(),4);
+    console.log('PASS: delete removes row');
+    await page.setViewportSize({width:390,height:844});
+    await screenshot(page, dir, 'MVC_Mobile');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    console.log('PASS: mobile page fits viewport');
+    res = await page.request.post(prefix + '/Games/Create', { form:{Title:'No token'} });
+    assert.equal(res.status(),400);
+    console.log('PASS: forged POST without antiforgery token rejected');
+    await page.goto(prefix + '/Games/Create');
+    await page.getByLabel('Назва').fill('   ');
+    await page.getByLabel('Розробник').fill('Valve');
+    await page.getByLabel('Жанр').fill('Puzzle');
+    await page.getByLabel('Рік випуску').fill('2011');
+    await page.getByRole('button',{name:'Додати гру'}).click();
+    const validation = await page.locator('[data-valmsg-for=Title]').innerText();
+    assert.match(validation,/Вкажіть назву гри/);
+    console.log('PASS: server rejects whitespace-only title');
+    assert.equal((await page.request.get(prefix+'/Games/Details/2147483000')).status(),404);
+    console.log('PASS: unknown ID correctly returns 404');
+  } finally { await browser.close(); }
+})().catch(error=>{ console.error(error); process.exitCode=1; });

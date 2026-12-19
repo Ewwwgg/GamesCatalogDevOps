@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/GamesCatalogApi/GamesCatalogApi.csproj" />
+    <Project Path="src/GamesCatalogWeb/GamesCatalogWeb.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/GamesCatalogApi.Tests/GamesCatalogApi.Tests.csproj" />

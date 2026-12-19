@@ -1,0 +1,29 @@
+@model Game
+<div asp-validation-summary="ModelOnly" class="validation" role="alert"></div>
+<div class="fields">
+    <div class="wide">
+        <label asp-for="Title"></label>
+        <input asp-for="Title" maxlength="120" required>
+        <span asp-validation-for="Title" class="validation"></span>
+    </div>
+    <div>
+        <label asp-for="Developer"></label>
+        <input asp-for="Developer" maxlength="100" required>
+        <span asp-validation-for="Developer" class="validation"></span>
+    </div>
+    <div>
+        <label asp-for="Genre"></label>
+        <input asp-for="Genre" maxlength="60" required>
+        <span asp-validation-for="Genre" class="validation"></span>
+    </div>
+    <div>
+        <label asp-for="ReleaseYear"></label>
+        <input asp-for="ReleaseYear" min="1950" max="2100" required>
+        <span asp-validation-for="ReleaseYear" class="validation"></span>
+    </div>
+    <div class="wide">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" maxlength="1000" rows="4"></textarea>
+        <span asp-validation-for="Description" class="validation"></span>
+    </div>
+</div>

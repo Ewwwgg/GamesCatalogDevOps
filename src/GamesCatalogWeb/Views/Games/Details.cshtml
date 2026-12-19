@@ -1,0 +1,19 @@
+@model Game
+@{
+    ViewData["Title"] = Model.Title;
+}
+<a class="back" asp-action="Index">← До каталогу</a>
+<section class="panel form-panel">
+    <p class="eyebrow">КАРТКА ГРИ</p>
+    <h1>@Model.Title</h1>
+    <dl class="detail-list">
+        <div><dt>Жанр</dt><dd>@Model.Genre</dd></div>
+        <div><dt>Розробник</dt><dd>@Model.Developer</dd></div>
+        <div><dt>Рік випуску</dt><dd>@Model.ReleaseYear</dd></div>
+    </dl>
+    <p class="description">@(Model.Description ?? "Опис поки відсутній.")</p>
+    <div class="form-actions">
+        <a class="button primary" asp-action="Edit" asp-route-id="@Model.Id">Редагувати</a>
+        <a class="button danger-text" asp-action="Delete" asp-route-id="@Model.Id">Видалити</a>
+    </div>
+</section>

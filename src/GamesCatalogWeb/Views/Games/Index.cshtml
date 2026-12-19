@@ -1,0 +1,52 @@
+@model IReadOnlyList<Game>
+@{
+    ViewData["Title"] = "Бібліотека ігор";
+    var genres = Model.Select(game => game.Genre).Distinct().Count();
+}
+<section class="hero">
+    <div>
+        <p class="eyebrow">ВАША ІГРОВА БІБЛІОТЕКА</p>
+        <h1>Бібліотека ігор</h1>
+        <p>Переглядайте, додавайте й редагуйте ігри у своєму каталозі.</p>
+    </div>
+    <a class="button primary" asp-action="Create">+ Додати гру</a>
+</section>
+<section aria-label="Статистика" class="stats">
+    <div><span>Ігор у каталозі</span><strong>@Model.Count</strong></div>
+    <div><span>Жанрів</span><strong>@genres</strong></div>
+    <div><span>Сховище</span><strong class="connection"><i aria-hidden="true"></i> SQL Server</strong></div>
+</section>
+<section class="panel" aria-labelledby="games-heading">
+    <div class="panel-head">
+        <h2 id="games-heading">Колекція</h2>
+        <span class="muted">Спочатку новіші</span>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <p class="empty">Каталог поки порожній. Додайте першу гру.</p>
+    }
+    else
+    {
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Таблиця ігор">
+            <table>
+                <thead><tr><th scope="col">Гра</th><th scope="col">Жанр</th><th scope="col">Рік</th><th scope="col">Дії</th></tr></thead>
+                <tbody>
+                @foreach (var game in Model)
+                {
+                    <tr>
+                        <td><a class="title" asp-action="Details" asp-route-id="@game.Id">@game.Title</a><small>@game.Developer</small></td>
+                        <td><span class="pill">@game.Genre</span></td>
+                        <td>@game.ReleaseYear</td>
+                        <td>
+                            <div class="actions">
+                                <a asp-action="Edit" asp-route-id="@game.Id">Редагувати<span class="visually-hidden"> @game.Title</span></a>
+                                <a class="danger-text" asp-action="Delete" asp-route-id="@game.Id">Видалити<span class="visually-hidden"> @game.Title</span></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
