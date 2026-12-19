@@ -7,7 +7,7 @@
 | 1 | Docker: машина часу | `hw-docker` | [Дві версії API](docs/01-docker.md) | [v1 і v2](Screenshots/01-docker/) |
 | 2 | Docker Hub і змінні оточення | `hw-dockerhub` | [STUDENT_NAME та публікація](docs/02-dockerhub.md) | [Локальний профіль та образ](Screenshots/02-dockerhub/) |
 | 3 | Kubernetes: 1 → 10 → 0 | `hw-kubernetes` | [Deployment simpleapi](docs/03-kubernetes.md) | [Масштабування](Screenshots/03-kubernetes/) |
-| 4 | Kubernetes Networking | `hw-kubernetes-networking` | [MVC, GameDb, Service та Secret](docs/04-networking.md) | [CRUD і SQL 18456 поза кластером](Screenshots/04-kubernetes-networking/) · перевірка в Minikube не завершена |
+| 4 | Kubernetes Networking | `hw-kubernetes-networking` | [MVC, GameDb, Service та Secret](docs/04-networking.md) | [SQL 18456, відновлення та CRUD у Minikube](Screenshots/04-kubernetes-networking/) |
 | 5 | CI/CD: GitHub Actions → Docker Hub → Telegram | `hw-cicd` | [Секрети й налаштування](docs/05-cicd.md) | [Знімок блокування запуску](Screenshots/05-cicd/github-actions-billing-blocked.jpg) · успішного запуску немає |
 
 ## Швидкий старт у Windows
@@ -42,7 +42,7 @@ pwsh -ExecutionPolicy Bypass -File scripts/01-docker.ps1
 
 ## Про перевірки
 
-Різні каталоги й локальний профіль перевіряються прямими HTTP-запитами. PNG з префіксом `host-` зроблено в Chromium з живого ASP.NET-процесу **без Docker**. Для контейнерних доказів використовуйте артефакт GitHub Actions `docker-api-evidence` після фактичного запуску або Windows-скрипти. Справжній SQL Server для нативної перевірки запускався окремо від Minikube: ці знімки не доводять, що Kubernetes-завдання виконувалося в кластері.
+Різні каталоги й локальний профіль перевіряються прямими HTTP-запитами. PNG з префіксом `host-` зроблено в Chromium з живого ASP.NET-процесу **без Docker**. Для контейнерних доказів використовуйте артефакт GitHub Actions `docker-api-evidence` після фактичного запуску або Windows-скрипти. Справжній SQL Server для нативної перевірки запускався окремо від Minikube: знімки `*_NativeSQL.png` не доводять, що Kubernetes-завдання виконувалося в кластері. Натомість [`01-login-failed.png`, `02-pods-recovered.png` і `03-catalog-crud.png`](Screenshots/04-kubernetes-networking/) знято під час реального запуску `scripts/04-networking.ps1` у Minikube-профілі `gamescatalog-sql`.
 
 Kubernetes YAML і PowerShell мають офлайн-перевірки синтаксису/схем. Реальний кластер перевіряється через [ручний workflow Minikube](https://github.com/Ewwwgg/GamesCatalogDevOps/actions/workflows/kubernetes-evidence.yml) або локальні сценарії ДЗ 3–4. Публікація в Docker Hub і фактичне повідомлення Telegram потребують чотирьох Actions Secrets. Не публікуйте секрети, логи з токенами або файл kubeconfig; наявність workflow не означає успішного випуску.
 
