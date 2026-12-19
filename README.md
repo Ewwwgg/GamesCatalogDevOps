@@ -7,8 +7,8 @@
 | 1 | Docker: машина часу | `hw-docker` | [Дві версії API](docs/01-docker.md) | [v1 і v2](Screenshots/01-docker/) |
 | 2 | Docker Hub і змінні оточення | `hw-dockerhub` | [STUDENT_NAME та публікація](docs/02-dockerhub.md) | [Локальний профіль та образ](Screenshots/02-dockerhub/) |
 | 3 | Kubernetes: 1 → 10 → 0 | `hw-kubernetes` | [Deployment simpleapi](docs/03-kubernetes.md) | [Масштабування](Screenshots/03-kubernetes/) |
-| 4 | Kubernetes Networking | `hw-kubernetes-networking` | [MVC, GameDb, Service та Secret](docs/04-networking.md) | [CRUD та діагностика](Screenshots/04-kubernetes-networking/) |
-| 5 | CI/CD: GitHub Actions → Docker Hub → Telegram | `hw-cicd` | [Секрети й налаштування](docs/05-cicd.md) | [CI/CD](Screenshots/05-cicd/) |
+| 4 | Kubernetes Networking | `hw-kubernetes-networking` | [MVC, GameDb, Service та Secret](docs/04-networking.md) | [CRUD і SQL 18456 поза кластером](Screenshots/04-kubernetes-networking/) · перевірка в Minikube не завершена |
+| 5 | CI/CD: GitHub Actions → Docker Hub → Telegram | `hw-cicd` | [Секрети й налаштування](docs/05-cicd.md) | [Знімок блокування запуску](Screenshots/05-cicd/github-actions-billing-blocked.jpg) · успішного запуску немає |
 
 ## Швидкий старт у Windows
 
