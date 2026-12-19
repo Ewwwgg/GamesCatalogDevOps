@@ -14,3 +14,7 @@
 - `03-zero-pods.png`: Deployment з 0 реплік і повідомлення про відсутність подів.
 
 Для повторного запуску достатньо запустити той самий скрипт. Щоб видалити ресурси лише цього завдання: `kubectl --context gamescatalog-devops delete namespace gamescatalog-scaling`.
+
+## Перевірено у Windows
+
+Minikube 1.39.0, Docker Desktop 4.103.0, клієнт kubectl 1.36.1 і Kubernetes 1.37.0. API відповів HTTP 200 та повернув три ігри; масштабування підтверджено рядком `10/10` з десятьма `1/1 Running` і потім `0/0`, `No resources found`. Докази: [HTTP 200](../Screenshots/03-kubernetes/01-api-running.png), [10 подів](../Screenshots/03-kubernetes/02-ten-running.png), [0 подів](../Screenshots/03-kubernetes/03-zero-pods.png).

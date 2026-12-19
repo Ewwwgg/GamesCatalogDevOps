@@ -49,3 +49,5 @@ Kubernetes YAML і PowerShell мають офлайн-перевірки син�
 ### Додаткова перевірка у Windows
 
 Docker Desktop підтвердив два одночасні контейнери (8080 і 8081), різні каталоги та зміну `STUDENT_NAME` у третьому контейнері на 8082. Образ [`ewggn/gamescatalog-api:v2`](https://hub.docker.com/r/ewggn/gamescatalog-api/tags) опубліковано вручну; у [ДЗ 2](docs/02-dockerhub.md) є digest і знімок фактичного `docker push`. Скриншоти Docker Desktop і Chrome є доказами Windows-запуску, їх не слід плутати зі знімками `host-*`. Ручна публікація не підтверджує роботу GitHub Actions або Telegram.
+
+Minikube у Windows: [HTTP 200, 10 Running → 0 подів](Screenshots/03-kubernetes/) підтверджено в окремому локальному кластері.

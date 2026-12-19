@@ -1,3 +1,3 @@
 # Докази: масштабування
 
-Очікувані знімки реального Minikube: `01-api.png` (API), `02-pods-10.png` (10 Running/Ready), `03-pods-0.png` (0 подів). Джерело команд і перевірок: [інструкція](../../docs/03-kubernetes.md). Відсутні файли не є доказом перевірки.
+Знімки з реального Minikube під Windows: [API HTTP 200](01-api-running.png), [десять Running](02-ten-running.png), [нуль подів](03-zero-pods.png). Див. [інструкцію](../../docs/03-kubernetes.md).
